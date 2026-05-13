@@ -28,87 +28,101 @@ export default function AddNote() {
   };
 
   return (
-    <ScrollView style={styles.container}>
-      <Stack.Screen options={{
-        title: "Add Note",
-        headerRight: () => (
+    <View style={{ flex: 1 }}>
+      <Stack.Screen options={{ title: "Add Note" }} />
+
+      <ScrollView 
+        style={styles.container}
+        contentContainerStyle={styles.scrollContent}
+      >
+        <View style={styles.formCard}>
+          <Text style={styles.label}>Title</Text>
+          <TextInput 
+            style={styles.input} 
+            placeholder="Enter note title" 
+            placeholderTextColor="#666"
+            value={title} 
+            onChangeText={setTitle} 
+          />
+
+          <Text style={styles.label}>Status</Text>
+          <View style={styles.pickerContainer}>
+            {StatusOptions.map((stat) => (
+              <Pressable 
+                key={stat} 
+                onPress={() => setStatus(stat)}
+                style={[styles.option, status === stat && styles.selectedOption]}
+              >
+                <Text style={[styles.optionText, status === stat && styles.selectedOptionText]}>{stat}</Text>
+              </Pressable>
+            ))}
+          </View>
+
+          <Text style={styles.label}>Description</Text>
+          <TextInput 
+            style={[styles.input, styles.textArea]} 
+            placeholder="Write your note here..." 
+            placeholderTextColor="#666"
+            multiline
+            value={description} 
+            onChangeText={setDescription} 
+          />
+
           <Pressable onPress={handleSave} style={styles.saveBtn}>
             <Text style={styles.saveBtnText}>Save Note</Text>
           </Pressable>
-        ),
-      }} />
-
-      <View style={styles.formCard}>
-        <Text style={styles.label}>Title</Text>
-        <TextInput 
-          style={styles.input} 
-          placeholder="Enter note title" 
-          value={title} 
-          onChangeText={setTitle} 
-        />
-
-        <Text style={styles.label}>Status</Text>
-        <View style={styles.pickerContainer}>
-          {['Pending', 'Done'].map((stat) => (
-            <Pressable 
-              key={stat} 
-              onPress={() => setStatus(stat)}
-              style={[styles.option, status === stat && styles.selectedOption]}
-            >
-              <Text style={[styles.optionText, status === stat && styles.selectedOptionText]}>{stat}</Text>
-            </Pressable>
-          ))}
         </View>
-
-        <Text style={styles.label}>Description</Text>
-        <TextInput 
-          style={[styles.input, styles.textArea]} 
-          placeholder="Write your note here..." 
-          multiline
-          value={description} 
-          onChangeText={setDescription} 
-        />
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { 
     flex: 1, 
-    backgroundColor: '#969696ff',
-    padding: 16 
+    backgroundColor: '#222', 
   },
-  saveBtn: { 
-    backgroundColor: '#878484ff', 
-    paddingHorizontal: 12, 
-    paddingVertical: 6, 
-    borderRadius: 6 
-   },
-  saveBtnText: { 
-    color: 'white', 
-    fontWeight: 'bold' 
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20 
   },
   formCard: { 
     backgroundColor: '#717171ff',
-    borderRadius: 10, 
-    padding: 20, 
-    marginTop: 10 
+    borderRadius: 15,
+    padding: 25, 
+    width: '100%',
+    maxWidth: 400,
+    elevation: 5
+  },
+  saveBtn: { 
+    backgroundColor: '#0a0808ff', 
+    padding: 15,
+    borderRadius: 10,
+    marginTop: 10,
+    alignItems: 'center',
+  },
+  saveBtnText: { 
+    color: 'white', 
+    fontWeight: 'bold',
+    fontSize: 16,
   },
   label: { 
-    fontSize: 14, 
+    fontSize: 16, 
     fontWeight: 'bold', 
     marginBottom: 8, 
-    color: '#333' 
+    color: '#000' 
   },
   input: { 
     backgroundColor: '#d2d4d7ff', 
     padding: 12, 
     borderRadius: 8, 
-    marginBottom: 20 
+    marginBottom: 20,
+    color: '#000'
   },
   textArea: { 
-    height: 120, 
+    height: 150, 
     textAlignVertical: 'top' 
   },
   pickerContainer: { 
@@ -118,7 +132,7 @@ const styles = StyleSheet.create({
   },
   option: { 
     flex: 1, 
-    padding: 10, 
+    padding: 12, 
     borderWidth: 1, 
     borderColor: '#cecacaff', 
     borderRadius: 8, 

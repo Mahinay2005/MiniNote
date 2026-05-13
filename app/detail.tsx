@@ -1,49 +1,76 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Stack, useRouter } from 'expo-router';
+import React, { useState } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { addNote } from '../lib/database';
 
-export default function NoteDetail() {
-  const { id, title, description, status } = useLocalSearchParams<{ 
-    id: string; 
-    title: string; 
-    description: string; 
-    status: string 
-  }>();
+const StatusOptions = ['Pending', 'Done'];
+
+export default function AddNote() {
+  const [title, setTitle] = useState('');
+  const [status, setStatus] = useState('Pending'); 
+  const [description, setDescription] = useState('');
   const router = useRouter();
 
+  const handleSave = () => {
+    try {
+      if (!title.trim() || !description.trim()) {
+        throw new Error("Title and Description are required!");
+      }
+
+      addNote(title, description, status);
+
+      Alert.alert("Success", "Note saved!", [
+        { text: "OK", onPress: () => router.back() }
+      ]);
+    } catch (error: any) {
+      Alert.alert("Error", error.message);
+    }
+  };
+
   return (
-    <View style={styles.container}>
-      <Stack.Screen options={{
-        title: "Note Details",
-        headerTintColor: '#fff',
-        headerStyle: { backgroundColor: '#969696ff' }, 
-      }} />
+    <View style={{ flex: 1 }}>
+      <Stack.Screen options={{ title: "Add Note" }} />
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.detailCard}>
-     
-          <View style={[
-            styles.statusBadge, 
-            { backgroundColor: status === 'Done' ? '#4CAF50' : '#969696ff'}
-          ]}>
+      <ScrollView 
+        style={styles.container}
+        contentContainerStyle={styles.scrollContent}
+      >
+        <View style={styles.formCard}>
+          <Text style={styles.label}>Title</Text>
+          <TextInput 
+            style={styles.input} 
+            placeholder="Enter note title" 
+            placeholderTextColor="#666"
+            value={title} 
+            onChangeText={setTitle} 
+          />
 
-            <Text style={styles.statusText}>{status}</Text>
+          <Text style={styles.label}>Status</Text>
+          <View style={styles.pickerContainer}>
+            {StatusOptions.map((stat) => (
+              <Pressable 
+                key={stat} 
+                onPress={() => setStatus(stat)}
+                style={[styles.option, status === stat && styles.selectedOption]}
+              >
+                <Text style={[styles.optionText, status === stat && styles.selectedOptionText]}>{stat}</Text>
+              </Pressable>
+            ))}
           </View>
-          <Text style={styles.label}>ID: {id}</Text>
-          <Text style={styles.titleText}>{title}</Text>
-          <View style={styles.divider} />
+
           <Text style={styles.label}>Description</Text>
-          <Text style={styles.contentText}>{description}</Text>
+          <TextInput 
+            style={[styles.input, styles.textArea]} 
+            placeholder="Write your note here..." 
+            placeholderTextColor="#666"
+            multiline
+            value={description} 
+            onChangeText={setDescription} 
+          />
 
-          <Pressable style={styles.editButton} 
-          onPress={() => router.push({
-            pathname: "/edit",
-            params: { id, title, description, status }
-          })}>
-            <Text style={styles.editButtonText}>Edit Note</Text>
+          <Pressable onPress={handleSave} style={styles.saveBtn}>
+            <Text style={styles.saveBtnText}>Save Note</Text>
           </Pressable>
-
-
         </View>
       </ScrollView>
     </View>
@@ -53,61 +80,73 @@ export default function NoteDetail() {
 const styles = StyleSheet.create({
   container: { 
     flex: 1, 
-    backgroundColor: '#969696ff'
+    backgroundColor: '#222', 
   },
-  scrollContent: { 
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
     padding: 20 
   },
-  detailCard: { 
-    backgroundColor: 'white', 
-    borderRadius: 15, 
+  formCard: { 
+    backgroundColor: '#717171ff',
+    borderRadius: 15,
     padding: 25, 
-    minHeight: 400,
-    elevation: 4 
+    width: '100%',
+    maxWidth: 400,
+    elevation: 5
   },
-  statusBadge: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 20,
-    marginBottom: 15,
+  saveBtn: { 
+    backgroundColor: '#0a0808ff', 
+    padding: 15,
+    borderRadius: 10,
+    marginTop: 10,
+    alignItems: 'center',
   },
-  statusText: { 
+  saveBtnText: { 
     color: 'white', 
     fontWeight: 'bold',
-    fontSize: 12 
-  },
-  titleText: { 
-    fontSize: 28, 
-    fontWeight: 'bold', 
-    color: '#333'
-  },
-  divider: { 
-    height: 1, 
-    backgroundColor: '#eee', 
-    marginVertical: 20 
+    fontSize: 16,
   },
   label: { 
-    fontSize: 14, 
-    color: '#999', 
+    fontSize: 16, 
     fontWeight: 'bold', 
-    marginBottom: 8 
+    marginBottom: 8, 
+    color: '#000' 
   },
-  contentText: { 
-    fontSize: 18, 
-    lineHeight: 26, 
-    color: '#444' 
+  input: { 
+    backgroundColor: '#d2d4d7ff', 
+    padding: 12, 
+    borderRadius: 8, 
+    marginBottom: 20,
+    color: '#000'
   },
-  editButton: {
-    backgroundColor: '#728298ff',
-    padding: 10,
-    borderRadius: 8,
-    marginTop: 16,
+  textArea: { 
+    height: 150, 
+    textAlignVertical: 'top' 
   },
-  editButtonText: {
-    color: '#fff',
-    fontWeight: '600',
-    fontSize: 14,
-    textAlign: 'center',
-  }
+  pickerContainer: { 
+    flexDirection: 'row', 
+    gap: 8, 
+    marginBottom: 20 
+  },
+  option: { 
+    flex: 1, 
+    padding: 12, 
+    borderWidth: 1, 
+    borderColor: '#cecacaff', 
+    borderRadius: 8, 
+    alignItems: 'center' 
+  },
+  selectedOption: { 
+    backgroundColor: '#b1afafff', 
+    borderColor: '#333333ff' 
+  },
+  optionText: { 
+    color: '#333' 
+  },
+  selectedOptionText: { 
+    color: 'white', 
+    fontWeight: 'bold' 
+  },
 });

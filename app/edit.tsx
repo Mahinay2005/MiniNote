@@ -1,5 +1,5 @@
 import { updateNote } from "@/lib/database";
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router'; 
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -26,83 +26,95 @@ export default function EditNoteScreen() {
 
       updateNote(Number(params.id), title, description, status);
 
-      Alert.alert("Success", 'Note updated!');
-      router.replace ("/notes");
+      Alert.alert("Success", 'Note updated!', [
+        { text: "OK", onPress: () => router.replace("/notes") }
+      ]);
     } catch (error) {
       Alert.alert(
-        "update Error",
-         error instanceof Error ? error.message : "Unknown error"
-        );
+        "Update Error",
+        error instanceof Error ? error.message : "Unknown error"
+      );
     }
   };
 
   return (
-    <ScrollView style={styles.container}>
-      <Stack.Screen options={{
-        title: "Edit Note", 
-        headerRight: () => (
+    <View style={{ flex: 1 }}>
+      <Stack.Screen options={{ title: "Edit Note" }} />
+
+      <ScrollView 
+        style={styles.container} 
+        contentContainerStyle={styles.scrollContent}
+      >
+        <View style={styles.formCard}>
+          <Text style={styles.label}>Title</Text>
+          <TextInput 
+            style={styles.input} 
+            placeholder="Enter note title" 
+            value={title} 
+            onChangeText={setTitle} 
+          />
+
+          <Text style={styles.label}>Status</Text>
+          <View style={styles.pickerContainer}>
+            {StatusOptions.map((stat) => (
+              <Pressable 
+                key={stat} 
+                onPress={() => setStatus(stat)}
+                style={[styles.option, status === stat && styles.selectedOption]}
+              >
+                <Text style={[styles.optionText, status === stat && styles.selectedOptionText]}>{stat}</Text>
+              </Pressable>
+            ))}
+          </View>
+
+          <Text style={styles.label}>Description</Text> 
+          <TextInput 
+            style={[styles.input, styles.textArea]} 
+            placeholder="Write your description here..." 
+            multiline
+            value={description} 
+            onChangeText={setDescription} 
+          />
+
           <Pressable onPress={handleUpdate} style={styles.saveBtn}>
             <Text style={styles.saveBtnText}>Save Changes</Text>
           </Pressable>
-        ),
-      }} />
-
-      <View style={styles.formCard}>
-        <Text style={styles.label}>Title</Text>
-        <TextInput 
-          style={styles.input} 
-          placeholder="Enter note title" 
-          value={title} 
-          onChangeText={setTitle} 
-        />
-
-        <Text style={styles.label}>Status</Text>
-        <View style={styles.pickerContainer}>
-          {StatusOptions.map((stat) => (
-            <Pressable 
-              key={stat} 
-              onPress={() => setStatus(stat)}
-              style={[styles.option, status === stat && styles.selectedOption]}
-            >
-              <Text style={[styles.optionText, status === stat && styles.selectedOptionText]}>{stat}</Text>
-            </Pressable>
-          ))}
         </View>
-
-        <Text style={styles.label}>Description</Text> 
-        <TextInput 
-          style={[styles.input, styles.textArea]} 
-          placeholder="Write your description here..." 
-          multiline
-          value={description} 
-          onChangeText={setDescription} 
-        />
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: { 
     flex: 1, 
-    backgroundColor: '#969696ff',
-    padding: 16 
+    backgroundColor: '#222', 
   },
-  saveBtn: { 
-    backgroundColor: '#878484ff', 
-    paddingHorizontal: 12, 
-    paddingVertical: 6, 
-    borderRadius: 6 
-   },
-  saveBtnText: { 
-    color: 'white', 
-    fontWeight: 'bold' 
+  scrollContent: {
+    flexGrow: 1, 
+    justifyContent: 'center', 
+    alignItems: 'center', 
+    padding: 20 
   },
   formCard: { 
     backgroundColor: '#717171ff',
-    borderRadius: 10, 
+    borderRadius: 15, 
     padding: 20, 
-    marginTop: 10 
+    width: '100%',
+    maxWidth: 400, 
+    elevation: 5, 
+  },
+  saveBtn: { 
+    backgroundColor: '#0a0808ff', 
+    padding: 15, 
+    borderRadius: 10,
+    marginTop: 10,
+    alignItems: 'center'
+  },
+  saveBtnText: { 
+    color: 'white', 
+    fontWeight: 'bold',
+    fontSize: 16
   },
   label: { 
     fontSize: 14, 
@@ -114,7 +126,8 @@ const styles = StyleSheet.create({
     backgroundColor: '#d2d4d7ff', 
     padding: 12, 
     borderRadius: 8, 
-    marginBottom: 20 
+    marginBottom: 20,
+    color: '#000'
   },
   textArea: { 
     height: 120, 

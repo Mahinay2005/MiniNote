@@ -1,18 +1,44 @@
-import { Stack } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { Tabs } from 'expo-router';
 
-export default function Layout() {
+export default function TabLayout() {
   return (
-    <Stack 
-      screenOptions={{ 
-        headerStyle: { backgroundColor: '#000000ff' }, 
-        headerTintColor: '#ffffffff',
-        headerTitleStyle: { fontWeight: 'bold' } 
-      }} 
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: '#040507ff',
+
+        headerStyle: {
+          backgroundColor: '#111',
+        },
+        headerTintColor: '#fff', 
+        tabBarStyle: { 
+          height: 60, 
+          paddingBottom: 6,
+          backgroundColor: '#fff', 
+        },
+    
+        headerShown: true, 
+      }}
     >
-      <Stack.Screen name="index" options={{ title: 'Home' }} />
-      <Stack.Screen name="otes" options={{ title: 'Notes' }} />
-      <Stack.Screen name="detail" options={{ title: 'Note Detail' }} />
-      <Stack.Screen name="add" options={{ title: 'Add Note' }} />
-    </Stack>
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Home',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'home' : 'home-outline'} size={24} color={color} />
+          ),
+        }}
+      />
+      
+      <Tabs.Screen
+        name="notes"
+        options={{
+          title: 'Notes',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'list' : 'list-outline'} size={24} color={color} />
+          ),
+        }}
+      />
+    </Tabs>
   );
 }
